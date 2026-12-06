@@ -313,6 +313,8 @@ cannot determine it.
   declared with `"personal": true` (3.2) is personal data. Writers SHOULD only include such a channel with the user's
   consent, and a tool that publishes or shares files SHOULD remove it unless the user chooses otherwise. The values
   belong to the person who was driving at each moment, which the `drivers` field of the `.runmeta` gives (section 8).
+  A channel that a writer computes from a personal channel (for example a heart-rate average per lap) is personal too:
+  it SHOULD be declared with `"personal": true`.
 - The list grows with minor versions; adding an id is not a breaking change.
 
 ## 6. Versioning

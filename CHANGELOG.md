@@ -7,7 +7,8 @@
   `driver_respiration_rate` (1/min); `bpm` joins the practical unit exceptions. Every channel whose id starts with
   `driver_` is personal health data (section 5.2): writers should only include it with the user's consent, and a tool
   that publishes or shares files should remove it unless the user chooses otherwise; `drivers` in the `.runmeta` says
-  whose data it is at each moment. The channel record gains an optional boolean `personal` (section 3.2) that marks a
+  whose data it is at each moment; a channel computed from a personal channel is personal too and should be declared
+  with `"personal": true`. The channel record gains an optional boolean `personal` (section 3.2) that marks a
   custom channel as personal data; `driver_` channels are personal even without it. A reader ignores a `personal` that
   is not a boolean, as it does a malformed `derivedFrom` (section 4 now names both). `expected.json` of `valid` accepts
   `personal`, the list of personal channels (section 9).
