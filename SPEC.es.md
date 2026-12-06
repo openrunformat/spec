@@ -79,9 +79,9 @@ propios `x-…`, p. ej. un sensor de pulso registrado en un canal libre de un re
 lleve el campo o lleve `false`). Los escritores DEBERÍAN incluirlos solo con el consentimiento del usuario, y una
 herramienta que publica o comparte ficheros DEBERÍA quitarlos salvo que el usuario elija lo contrario. A quién
 pertenecen en cada momento lo dice `drivers` del `.runmeta`. Un canal que el escritor calcula a partir de uno personal
-(p. ej. el pulso medio por vuelta) también es personal: DEBERÍA declararse con `"personal": true`. Un lector que encuentra `personal` con un valor que no es
-booleano ignora el campo sin rechazar el fichero (como `derivedFrom`); una herramienta que quita los canales personales
-antes de compartir PUEDE tratar ese canal como personal.
+(p. ej. el pulso medio por vuelta) también es personal: DEBERÍA declararse con `"personal": true`. Un lector que
+encuentra `personal` con un valor que no es booleano ignora el campo sin rechazar el fichero (como `derivedFrom`); una
+herramienta que quita los canales personales antes de compartir PUEDE tratar ese canal como personal.
 
 ## Versionado
 
