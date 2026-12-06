@@ -1,0 +1,8 @@
+{"k":"h","orf":"1.5","utc":1767225600000000000,"id":"demo-custom-personal-bad","discipline":"car","kind":"synthetic","device":"demo data logger"}
+{"k":"ch","id":"x-demo-aux1","unit":"bpm","src":"AUX1","hz":1,"personal":"yes"}
+{"k":"ch","id":"x-demo-aux2","unit":"bpm","src":"AUX2","hz":1,"personal":1}
+{"k":"ch","id":"driver_heart_rate","unit":"bpm","hz":1,"personal":null}
+{"k":"d","ch":"x-demo-aux1","t0":0,"v":[148,150]}
+{"k":"d","ch":"x-demo-aux2","t0":0,"v":[149,151]}
+{"k":"d","ch":"driver_heart_rate","t0":0,"v":[150,152]}
+{"k":"end","dur":2000000000,"n":6}

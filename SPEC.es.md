@@ -1,6 +1,6 @@
-# Open Run Format (ORF) 1.4 — resumen en español
+# Open Run Format (ORF) 1.5 — resumen en español
 
-Este resumen no es normativo: manda [SPEC.md](SPEC.md) (inglés). Versión de la especificación: 1.4 (borrador).
+Este resumen no es normativo: manda [SPEC.md](SPEC.md) (inglés). Versión de la especificación: 1.5 (borrador).
 
 ## Qué es
 
@@ -34,7 +34,8 @@ Inspirado en MTJ (<https://github.com/tobi/motorsport-telemetry-rs>, MIT); no se
   fichero es el inicio del extracto (su `utc` es el de origen más `s`) y el fichero tiene su propio `id`. Sirve, por
   ejemplo, para exportar una vuelta o varias seguidas. Un lector que lo encuentra mal formado lo ignora sin rechazar el
   fichero.
-- **Canal**: `id`, `unit`, opcionales `src` y `hz`. Con `hz` es **regular** (finito, > 0, ≤ 1e9); sin `hz` es **explícito**.
+- **Canal**: `id`, `unit`, opcionales `src`, `hz` y `personal` (desde 1.5). Con `hz` es **regular** (finito, > 0,
+  ≤ 1e9); sin `hz` es **explícito**. `personal: true` marca el canal como dato personal (ver «Canales y unidades»).
 - **Bloque**: `ch`, `t0`, `v` (números; `null` = muestra sin valor; NaN se escribe como `null`). Regular: la muestra
   *i* está en `t0 + round(i·1e9/hz)` (cociente en doble IEEE-754 `(i×1e9)/hz`, redondeo hacia fuera en .5) y no lleva `t`. Explícito: `t` obligatorio, misma longitud que `v`,
   estrictamente creciente. Entre bloques de un canal, el primer instante de un bloque debe ser **estrictamente mayor**
@@ -55,7 +56,7 @@ Inspirado en MTJ (<https://github.com/tobi/motorsport-telemetry-rs>, MIT); no se
 ## Canales y unidades
 
 SI con excepciones: velocidad m/s, presión Pa, aceleración m/s², temperatura °C, ángulos y velocidad angular en
-grados, porcentajes en %, rpm, lat/lon en grados WGS84, distancia m (`distance`: recorrida en esta grabación; `odometer`: total del vehículo). Lista inicial en SPEC.md, sección 5
+grados, porcentajes en %, rpm, pulso en bpm, lat/lon en grados WGS84, distancia m (`distance`: recorrida en esta grabación; `odometer`: total del vehículo). Lista inicial en SPEC.md, sección 5
 (`lat`, `lon`, `alt`, `speed`, `heading`, `rpm`, `throttle`, `brake`, `brake_pressure`, `gear`, `acc_lat`...).
 **Ejes y signos (normativo, sección 5.1):** ejes del vehículo según ISO 8855 (x adelante, y a la izquierda, z arriba,
 sistema dextrógiro). `acc_lon` > 0 al acelerar, < 0 al frenar; `acc_lat` > 0 cuando la aceleración apunta a la
@@ -68,6 +69,19 @@ este convenio y DEBERÍA indicar el convenio de origen en `meta` si no puede det
 
 `steering` (%) y `steering_angle` (grados) son canales distintos y nunca se convierten uno en otro. Un canal propio usa
 `x-{origen}-{nombre}` y declara su unidad.
+
+Canales del piloto (1.5): `driver_heart_rate` (bpm, pulso), `driver_rr_interval` (s, intervalo entre latidos; canal
+explícito, una muestra por latido, en el instante del latido que cierra el intervalo), `driver_core_temp` (°C,
+temperatura corporal central), `driver_skin_temp` (°C, temperatura de la piel), `driver_spo2` (%, saturación de
+oxígeno) y `driver_respiration_rate` (1/min, frecuencia respiratoria). Todo canal cuyo id empieza por `driver_` es un
+**dato personal de salud**, y todo canal declarado con `"personal": true` es un dato personal (pensado para canales
+propios `x-…`, p. ej. un sensor de pulso registrado en un canal libre de un registrador; un `driver_*` lo es aunque no
+lleve el campo o lleve `false`). Los escritores DEBERÍAN incluirlos solo con el consentimiento del usuario, y una
+herramienta que publica o comparte ficheros DEBERÍA quitarlos salvo que el usuario elija lo contrario. A quién
+pertenecen en cada momento lo dice `drivers` del `.runmeta`. Un canal que el escritor calcula a partir de uno personal
+(p. ej. el pulso medio por vuelta) también es personal: DEBERÍA declararse con `"personal": true`. Un lector que
+encuentra `personal` con un valor que no es booleano ignora el campo sin rechazar el fichero (como `derivedFrom`); una
+herramienta que quita los canales personales antes de compartir PUEDE tratar ese canal como personal.
 
 ## Versionado
 
@@ -229,9 +243,9 @@ circuito = `ES-catalunya`; id de variante = `ES-catalunya/gp@2023`. En `course` 
 
 ## Conformidad
 
-`conformance/valid` (con `<nombre>.expected.json`, que incluye tiempos, valores y `end` cuando se declaran) debe leerse;
-`conformance/invalid` (un fichero por regla de la sección 4 de SPEC.md) debe rechazarse. La prosa de SPEC.md manda: los
-esquemas JSON pueden ser más estrictos.
+`conformance/valid` (con `<nombre>.expected.json`, que incluye tiempos, valores, `end` y los canales personales
+(`personal`, desde 1.5) cuando se declaran) debe leerse; `conformance/invalid` (un fichero por regla de la sección 4
+de SPEC.md) debe rechazarse. La prosa de SPEC.md manda: los esquemas JSON pueden ser más estrictos.
 `conformance/runmeta/valid/<nombre>.runmeta` con `<nombre>.expected.json` `{"drivers": n, "parameters": n, "setupKeys": n,
 "conditions": n}` (claves opcionales): un lector DEBE aceptar el fichero y producir ese número de pilotos (un campo
 `drivers` ignorado cuenta 0), de descripciones de parámetros, de claves del primer intervalo de `setup` y de intervalos

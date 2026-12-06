@@ -1,0 +1,10 @@
+{"k":"h","orf":"1.5","utc":1767225600000000000,"id":"demo-driver-channels","discipline":"car","kind":"synthetic","device":"phone + chest strap"}
+{"k":"ch","id":"speed","unit":"m/s","hz":10}
+{"k":"ch","id":"driver_heart_rate","unit":"bpm","src":"hr","hz":1}
+{"k":"ch","id":"driver_rr_interval","unit":"s","src":"rr"}
+{"k":"ch","id":"driver_core_temp","unit":"°C","personal":false}
+{"k":"d","ch":"speed","t0":0,"v":[20.0,20.5,21.0]}
+{"k":"d","ch":"driver_heart_rate","t0":0,"v":[150,152,155]}
+{"k":"d","ch":"driver_rr_interval","t0":800000000,"v":[0.8,0.78,0.77],"t":[800000000,1580000000,2350000000]}
+{"k":"d","ch":"driver_core_temp","t0":0,"v":[37.6,37.8],"t":[0,2000000000]}
+{"k":"end","dur":3000000000,"n":11}

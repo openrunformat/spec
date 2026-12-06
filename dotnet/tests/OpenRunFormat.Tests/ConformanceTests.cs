@@ -89,6 +89,14 @@ public class ConformanceTests
                 Assert.Equal(df.GetProperty("e").GetInt64(), doc.Header.DerivedFrom.E);
             }
         }
+        if (expected.TryGetProperty("personal", out var ep))
+        {
+            // Channels that are personal data (spec 1.5): a driver_ id or "personal": true.
+            var exp = ep.EnumerateArray().Select(x => x.GetString()!).Order(StringComparer.Ordinal).ToArray();
+            var got = doc.Channels.Values.Where(c => ChannelIds.IsPersonal(c.Def)).Select(c => c.Def.Id)
+                .Order(StringComparer.Ordinal).ToArray();
+            Assert.Equal(exp, got);
+        }
         if (expected.TryGetProperty("course", out var ec))
         {
             Assert.NotNull(doc.Course);

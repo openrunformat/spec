@@ -1,0 +1,1 @@
+{"complete":true,"channels":{"x-demo-aux1":2,"x-demo-aux2":2,"driver_heart_rate":2},"segments":0,"kind":"synthetic","end":{"dur":2000000000,"n":6},"personal":["driver_heart_rate"]}
