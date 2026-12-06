@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.7.0 — specification 1.5 (draft), driver channels
+
+- Spec: the channel vocabulary (section 5) gains a driver group: `driver_heart_rate` (bpm), `driver_rr_interval` (s,
+  an explicit channel with one sample per beat), `driver_core_temp` and `driver_skin_temp` (°C), `driver_spo2` (%) and
+  `driver_respiration_rate` (1/min); `bpm` joins the practical unit exceptions. Every channel whose id starts with
+  `driver_` is personal health data (section 5.2): writers should only include it with the user's consent, and a tool
+  that publishes or shares files should remove it unless the user chooses otherwise; `drivers` in the `.runmeta` says
+  whose data it is at each moment. The channel record gains an optional boolean `personal` (section 3.2) that marks a
+  custom channel as personal data; `driver_` channels are personal even without it. A reader ignores a `personal` that
+  is not a boolean, as it does a malformed `derivedFrom` (section 4 now names both). `expected.json` of `valid` accepts
+  `personal`, the list of personal channels (section 9).
+- Schema: `personal` in the channel record of `runlog.schema.json`.
+- Library: `ChannelDef.Personal` (read and written; written only when true), `ChannelIds` with the six driver ids,
+  `DriverPrefix` and `IsPersonal(string)` / `IsPersonal(ChannelDef)`; the writer emits `orf` 1.5.
+- Conformance: `driver-channels`, `custom-personal` and `custom-personal-malformed-ignored` in `conformance/valid/`.
+
 ## 0.6.1 — specification 1.4 (draft), optional track in conditions
 
 - Spec: in `conditions`, `track` is optional. An entry MUST contain `source` and at least one of `track`, `weather`,

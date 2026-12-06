@@ -3,8 +3,10 @@
 Files a reader of Open Run Format can test itself against.
 
 - `valid/`: each `*.runlog.jsonl` or `*.runlog` must be read without errors; its `*.expected.json` says what a reader
-  must report (see SPEC §9), including `derivedFrom` when the key is present. Files named `*-malformed-ignored` test that a reader ignores a
-  malformed optional field: a reader must accept them, but a writer must not produce them (they do not match the schema).
+  must report (see SPEC §9), including `derivedFrom` when the key is present and, in `personal`, the channels that are
+  personal data (a `driver_` id or `"personal": true`, SPEC §3.2 and §5.2). Files named `*-malformed-ignored` test
+  that a reader ignores a malformed optional field: a reader must accept them, but a writer must not produce them (they
+  do not match the schema).
 - `invalid/`: each file must be rejected.
 - `runmeta/valid/`: each `*.runmeta` must be read without errors; its `*.expected.json` gives, for the keys it has, the
   number of driver intervals (`drivers`; an ignored field counts 0), of parameter descriptions (`parameters`; ignored

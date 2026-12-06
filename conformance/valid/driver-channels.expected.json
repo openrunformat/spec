@@ -1,0 +1,1 @@
+{"complete":true,"channels":{"speed":3,"driver_heart_rate":{"n":3,"times":[0,1000000000,2000000000],"values":[150,152,155]},"driver_rr_interval":{"n":3,"times":[800000000,1580000000,2350000000],"values":[0.8,0.78,0.77]},"driver_core_temp":2},"segments":0,"kind":"synthetic","end":{"dur":3000000000,"n":11},"personal":["driver_core_temp","driver_heart_rate","driver_rr_interval"]}

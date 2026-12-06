@@ -148,6 +148,7 @@ internal static class RecordCodec
         w.WriteString("unit", Required(c.Unit, "channel unit"));
         if (c.SourceName is not null) w.WriteString("src", c.SourceName);
         WriteOptDouble(w, "hz", c.Hz);
+        if (c.Personal) w.WriteBoolean("personal", true);
         w.WriteEndObject();
     }
 
@@ -338,8 +339,10 @@ internal static class RecordCodec
     private static ToolRef? ReadTool(JsonElement r, string name)
         => Opt(r, name) is { } t ? new ToolRef(Req(t, "id").GetString()!, Req(t, "version").GetString()!) : null;
 
+    /// <summary><c>personal</c> (spec 1.5): a value that is not a boolean is ignored (false), never a reason to reject the file.</summary>
     private static ChannelDef ReadChannel(JsonElement r)
-        => new(Req(r, "id").GetString()!, Req(r, "unit").GetString()!, OptString(r, "src"), OptDouble(r, "hz"));
+        => new(Req(r, "id").GetString()!, Req(r, "unit").GetString()!, OptString(r, "src"), OptDouble(r, "hz"),
+            r.TryGetProperty("personal", out var p) && p.ValueKind == JsonValueKind.True);
 
     private static SampleBlock ReadBlock(JsonElement r)
     {

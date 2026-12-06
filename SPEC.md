@@ -1,6 +1,6 @@
-# Open Run Format (ORF) 1.4 — draft
+# Open Run Format (ORF) 1.5 — draft
 
-File extension: `.runlog`. Companion file: `.runmeta`. Setup file: `.runsetup`. Specification version: `1.4` (draft, see
+File extension: `.runlog`. Companion file: `.runmeta`. Setup file: `.runsetup`. Specification version: `1.5` (draft, see
 `CHANGELOG.md`).
 
 The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
@@ -109,10 +109,18 @@ wrongly typed fields, empty `id`, `s < 0` or `e <= s`) ignores the field without
 | `unit` | string | R | Unit of the values (may be empty for a unitless channel) |
 | `src` | string | O | Name of the channel in the origin |
 | `hz` | number | O | Sampling rate. Present → **regular** channel. Absent → **explicit** channel |
+| `personal` | bool | O | The values are personal data (added in 1.5, see below). Default `false` |
 
 - A channel id MUST be declared once; declaring it twice is invalid.
 - `hz`, when present, MUST be finite, greater than 0 and at most 1 000 000 000.
 - A channel with a standard id (section 5) SHOULD use that id's canonical unit. A custom channel declares its own.
+
+`personal` (added in 1.5) marks a channel as personal data, with the same rules as the `driver_` channels (section 5.2),
+like `personal` in a parameter description (section 8.2). It is meant for custom channels (`x-…`), for example a
+heart-rate sensor logged in a spare channel of a data logger. A channel whose id starts with `driver_` is personal data
+even without the field, and `"personal": false` does not change that. A reader that finds `personal` with a value that
+is not a boolean ignores the field (as if absent) without rejecting the file, as for `derivedFrom` (3.1); a tool that
+removes personal channels before sharing a file MAY treat such a channel as personal.
 
 ### 3.3 Sample block — `k: "d"`
 
@@ -220,7 +228,8 @@ A reader MUST reject the file (as invalid) when:
 - the major version in `orf` (the number before the first dot) is not 1, or is not a number;
 - a required field is missing, has the wrong JSON type, or the header `kind` is not `real`, `sim` or `synthetic`;
 - an optional field is present with the wrong JSON type (for example a number where a string is expected, or a
-  non-string value in the header `meta` dictionary);
+  non-string value in the header `meta` dictionary), except `derivedFrom` (3.1) and the channel `personal` (3.2), which
+  a reader ignores when they are malformed;
 - a gate is not an array of four numbers;
 - `circuitUid` or `variantUid` is present and is not a UUID in canonical `8-4-4-4-12` hex form;
 - a channel is declared twice, or has an invalid `hz`;
@@ -240,7 +249,7 @@ Channel ids are lower-case ASCII with underscores. Units follow SI with practica
 
 - speed in **m/s**; pressure in **Pa**; acceleration in **m/s²**; temperature in **°C**;
 - angles and angular rates in **degrees** (and degrees per second);
-- percentages in **%**; engine speed in **rpm**;
+- percentages in **%**; engine speed in **rpm**; heart rate in **bpm** (beats per minute);
 - position as decimal degrees, **WGS84**; distance in **m**.
 
 | Id | Unit | Meaning |
@@ -265,6 +274,13 @@ Channel ids are lower-case ASCII with underscores. Units follow SI with practica
 | `coolant_temp`, `oil_temp`, `intake_temp`, `ambient_temp` | °C | Temperatures |
 | `oil_pressure`, `ambient_pressure` | Pa | Pressures |
 | `fuel_level` | % | Fuel level |
+| **Driver** (added in 1.5; personal data, see 5.2) | | |
+| `driver_heart_rate` | bpm | Heart rate of the driver |
+| `driver_rr_interval` | s | Interval between two heartbeats. An explicit channel: one sample per beat, at the time of the beat that ends the interval |
+| `driver_core_temp` | °C | Core body temperature of the driver |
+| `driver_skin_temp` | °C | Skin temperature of the driver |
+| `driver_spo2` | % | Blood oxygen saturation of the driver |
+| `driver_respiration_rate` | 1/min | Breathing rate of the driver |
 
 ### 5.1 Axes and signs (normative)
 
@@ -293,6 +309,10 @@ cannot determine it.
   the other: the conversion needs the steering ratio, which the file does not carry.
 - A channel specific to an origin, or not in this list, uses the id **`x-{origin}-{name}`** (for example
   `x-acme-turbo_target`) and declares its own unit. Readers MUST accept any id.
+- Every channel whose id starts with **`driver_`** is **personal health data** (added in 1.5), and every channel
+  declared with `"personal": true` (3.2) is personal data. Writers SHOULD only include such a channel with the user's
+  consent, and a tool that publishes or shares files SHOULD remove it unless the user chooses otherwise. The values
+  belong to the person who was driving at each moment, which the `drivers` field of the `.runmeta` gives (section 8).
 - The list grows with minor versions; adding an id is not a breaking change.
 
 ## 6. Versioning
@@ -517,8 +537,9 @@ Composition (section 11.5) only looks at `suspension`.
 The directory `conformance/` contains synthetic files that every implementation can use:
 
 - `conformance/valid/<name>.runlog[.jsonl]` with `<name>.expected.json`:
-  `{"complete": bool, "trailingContent": bool (optional, default false), "channels": {"<id>": <number of samples>}, "segments": n, "kind": "real|sim|synthetic", "derivedFrom": {"id", "s", "e"} | null (optional)}`. A reader
-  MUST accept the file and produce those values (`"derivedFrom": null` means the reader reports no `derivedFrom`).
+  `{"complete": bool, "trailingContent": bool (optional, default false), "channels": {"<id>": <number of samples>}, "segments": n, "kind": "real|sim|synthetic", "derivedFrom": {"id", "s", "e"} | null (optional), "personal": ["<id>"...] (optional)}`. A reader
+  MUST accept the file and produce those values (`"derivedFrom": null` means the reader reports no `derivedFrom`);
+  `personal` lists the channels that are personal data, by their `driver_` id or by `"personal": true` (5.2).
 - `conformance/invalid/*`: a reader MUST reject each file.
 - `conformance/runmeta/valid/<name>.runmeta` with `<name>.expected.json` `{"drivers": n, "parameters": n, "setupKeys": n,
   "conditions": n}` (each key optional): a reader MUST accept the file and produce that number of drivers (an ignored

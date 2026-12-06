@@ -77,7 +77,11 @@
         "id": { "type": "string", "minLength": 1 },
         "unit": { "type": "string" },
         "src": { "type": "string" },
-        "hz": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000000 }
+        "hz": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000000 },
+        "personal": {
+          "type": "boolean",
+          "description": "The values are personal data (added in 1.5). Channels whose id starts with driver_ are personal even without this field."
+        }
       }
     },
     "block": {
